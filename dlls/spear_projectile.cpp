@@ -138,10 +138,10 @@ void CSpearProjectile::FlyThink()
 			WRITE_SHORT( m_iTrail );	// model
 			WRITE_BYTE( 4 ); // life
 			WRITE_BYTE( 1 );  // width
-			WRITE_BYTE( 50 );   // r
-			WRITE_BYTE( 50 );   // g
-			WRITE_BYTE( 50 );   // b
-			WRITE_BYTE( 125 );	// brightness
+			WRITE_BYTE( 150 );   // r
+			WRITE_BYTE( 150 );   // g
+			WRITE_BYTE( 150 );   // b
+			WRITE_BYTE( 150 );	// brightness
 		MESSAGE_END();
 
 		bTrailCreated = true;
