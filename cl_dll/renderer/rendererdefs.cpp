@@ -787,7 +787,7 @@ int V_FadeAlpha()
 
 	if (time > engine_cl->sf.fadeReset && time > engine_cl->sf.fadeEnd)
 	{
-		if (!engine_cl->sf.fadeFlags & FFADE_STAYOUT)
+		if( !(engine_cl->sf.fadeFlags & FFADE_STAYOUT) )
 			return 0;
 	}
 
