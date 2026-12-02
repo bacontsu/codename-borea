@@ -903,7 +903,7 @@ void CGrenade::MolotovExplode( void )
 	EMIT_SOUND( ENT( pev ), CHAN_VOICE, "weapons/molotov_break.wav", 1.0, ATTN_NORM );
 
 	// light the fire!
-	FranUtils::EmitDlight( Vector( pev->origin.x, pev->origin.y, pev->origin.z ), 14, { 255, 180, 0 }, MOLOTOV_BURNING_TIME + MOLOTOV_PARTICLE_OFFSET, 0 );
+	FranUtils::EmitDlight( Vector( pev->origin.x, pev->origin.y, pev->origin.z + 12 ), 14, { 255, 180, 0 }, MOLOTOV_BURNING_TIME + MOLOTOV_PARTICLE_OFFSET, 0 );
 
 	Vector vecSpot = pev->origin;
 	vecSpot.z += 10;
