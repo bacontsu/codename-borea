@@ -225,6 +225,8 @@ void CPython::Reload()
 	if ( m_pPlayer->targetFov != 0 )
 	{
 		m_pPlayer->targetFov = 0;  // 0 means reset to default fov
+		m_pPlayer->isScoping = false;
+		m_pPlayer->m_iScopeType = false;
 	}
 
 	int bUseScope = FALSE;

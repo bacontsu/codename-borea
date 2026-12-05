@@ -243,6 +243,7 @@ EXIT /B 0</Command>
     <ClCompile Include="..\..\dlls\ctf\CTFGoalFlag.cpp" />
     <ClCompile Include="..\..\dlls\ctf\ctfplay_gamerules.cpp" />
     <ClCompile Include="..\..\dlls\ctf\CTFSpawn.cpp" />
+    <ClCompile Include="..\..\dlls\spear_projectile.cpp" />
     <ClCompile Include="..\..\dlls\spider.cpp" />
     <ClCompile Include="..\..\dlls\buttons.cpp" />
     <ClCompile Include="..\..\dlls\cbase.cpp" />
