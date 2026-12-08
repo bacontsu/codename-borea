@@ -728,6 +728,8 @@ int CBreakable :: TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, f
 		if ( FBitSet ( pevAttacker->flags, FL_CLIENT ) &&
 				 FBitSet ( pev->spawnflags, SF_BREAK_CROWBAR ) && (bitsDamageType & DMG_CLUB))
 			flDamage = pev->health;
+		else if( FBitSet( pev->spawnflags, SF_BREAK_PLAYERKICK_INSTANT ) && (bitsDamageType & DMG_KICK) )
+			flDamage = pev->health;
 	}
 	else
 	// an actual missile was involved.

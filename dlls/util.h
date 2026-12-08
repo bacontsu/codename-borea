@@ -450,19 +450,19 @@ extern DLL_GLOBAL int			g_Language;
 #define SF_TRIGGER_PUSHABLES		4// only pushables can fire this trigger
 #define SF_TRIGGER_EVERYTHING		8// everything else can fire this trigger (e.g. gibs, rockets)
 
-// func breakable
+// func breakable and pushable share the flags
 #define SF_BREAK_TRIGGER_ONLY	1// may only be broken by trigger
 #define	SF_BREAK_TOUCH			2// can be 'crashed through' by running player (plate glass)
 #define SF_BREAK_PRESSURE		4// can be broken by a player standing on it
 #define SF_BREAK_FADE_RESPAWN	8// LRC- fades in gradually when respawned
 #define SF_BREAK_PLAYERKICK		32 // Aynekko - respond to player's kick only
 #define SF_BREAK_EXPLOSION		64 // can only be broken by a explosion
-#define SF_BREAK_CROWBAR		256// instant break if hit with crowbar
-
-// func_pushable (it's also func_breakable, so don't collide with those flags)
 #define SF_PUSH_BREAKABLE		128
+#define SF_BREAK_CROWBAR		256// instant break if hit with crowbar
 #define SF_PUSH_NOPULL			512//LRC
 #define SF_PUSH_NOSUPERPUSH		1024//LRC
+#define SF_BREAK_PLAYERKICK_INSTANT 2048 // Aynekko - instant break if kicked (can still break with anything else)
+
 #define SF_PUSH_USECUSTOMSIZE	0x800000 //LRC, not yet used
 
 #define SF_LIGHT_START_OFF		1
