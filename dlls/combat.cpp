@@ -1977,6 +1977,12 @@ Vector CBaseEntity::FireBulletsPlayer ( ULONG cShots, Vector vecSrc, Vector vecD
 			
 			case BULLET_PLAYER_357:		
 				pEntity->TraceAttack(pevAttacker, gSkillData.plrDmg357, vecDir, &tr, gMultiDamage.type );
+				if( !pEntity->IsBSPModel() )
+				{
+					pEntity->pev->velocity.x = vecDirShooting.x * 120.0f;
+					pEntity->pev->velocity.y = vecDirShooting.y * 120.0f;
+					pEntity->pev->velocity.z = 150.0f;
+				}
 				break;
 
 			case BULLET_PLAYER_556:
