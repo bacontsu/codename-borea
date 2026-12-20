@@ -52,7 +52,8 @@ const int SV_MAX_PLAYERS = 32;
 #define WEAPON_HANDGRENADE		7
 #define WEAPON_MOLOTOV			8
 #define WEAPON_FISTS			9
-#define WEAPON_DEBUG			10
+#define WEAPON_WHIP				10
+#define WEAPON_DEBUG			11
 #define WEAPON_SUIT			31
 
 // used by suit voice to indicate damage sustained and repaired type to player
@@ -96,8 +97,8 @@ const int SV_MAX_PLAYERS = 32;
 #define DMG_RADIUS_MAX		(1 << 25)	// Radius damage with this flag doesn't decrease over distance
 #define DMG_RADIUS_QUAKE	(1 << 26)	// Radius damage is done like Quake. 1/2 damage at 1/2 radius.
 #define DMG_IGNOREARMOR		(1 << 27)	// Damage ignores target's armor
-#define DMG_KICK			(1 << 28)   // Does Hit location damage // Aynekko - since this is not use anywhere, I'm going to use it for player's kick
-#define DMG_WALLPIERCING	(1 << 29)	// Blast Damages ents through walls
+#define DMG_KICK			(1 << 28)   // Does Hit location damage // Aynekko - since this is not used anywhere, I'm going to use it for player's kick
+#define DMG_WHIP			(1 << 29)	// Blast Damages ents through walls // Aynekko - since this is not used anywhere, I'm going to use it for whip
 
 #define DMG_CALTROP				(1<<30)
 #define DMG_HALLUC				(1<<31)

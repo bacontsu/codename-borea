@@ -408,6 +408,9 @@
     <ClCompile Include="..\..\dlls\spear_projectile.cpp">
       <Filter>Source Files\dlls\TLG_monsters</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\dlls\weapons\whip.cpp">
+      <Filter>Source Files\dlls\TLG_weapons</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\dlls\doors.h">

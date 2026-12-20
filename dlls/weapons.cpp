@@ -391,6 +391,7 @@ void W_Precache()
 	UTIL_PrecacheOther( "ammo_9mmAR" );
 	UTIL_PrecacheOtherWeapon( "weapon_dynamite" );
 	UTIL_PrecacheOtherWeapon( "weapon_molotov" );
+	UTIL_PrecacheOtherWeapon( "weapon_whip" );
 
 	// Aynekko: disable unnecessary weapons
 //	UTIL_PrecacheOtherWeapon( "weapon_debug" );

@@ -4356,6 +4356,7 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 
 		// Aynekko: The Last Goodbye weapons
 		GiveNamedItem( "weapon_fists" );
+		GiveNamedItem( "weapon_whip" );
 		GiveNamedItem( "weapon_psk" );
 		GiveNamedItem( "ammo_9mmclip" );
 		GiveNamedItem( "weapon_revolver" );

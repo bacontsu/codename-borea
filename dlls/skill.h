@@ -187,6 +187,8 @@ struct skilldata_t
 	float kickDmg;
 	float punchDmg;
 	float punch2Dmg;
+	float whip1dmg;
+	float whip2dmg;
 
 // Player Weapons
 	float plrDmgCrowbar;

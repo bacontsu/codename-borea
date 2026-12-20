@@ -738,6 +738,13 @@ cvar_t	sk_punch_dmg3 = { "sk_punch_dmg3","6" };
 cvar_t	sk_punch2_dmg1 = { "sk_punch2_dmg1","20" };
 cvar_t	sk_punch2_dmg2 = { "sk_punch2_dmg2","17" };
 cvar_t	sk_punch2_dmg3 = { "sk_punch2_dmg3","15" };
+// whip
+cvar_t	sk_whip1_dmg1 = { "sk_whip1_dmg1","18" };
+cvar_t	sk_whip1_dmg2 = { "sk_whip1_dmg2","16" };
+cvar_t	sk_whip1_dmg3 = { "sk_whip1_dmg3","14" };
+cvar_t	sk_whip2_dmg1 = { "sk_whip2_dmg1","8" };
+cvar_t	sk_whip2_dmg2 = { "sk_whip2_dmg2","6" };
+cvar_t	sk_whip2_dmg3 = { "sk_whip2_dmg3","4" };
 
 static bool SV_InitServer()
 {
@@ -1487,6 +1494,13 @@ void GameDLLInit()
 	CVAR_REGISTER( &sk_punch2_dmg1 );
 	CVAR_REGISTER( &sk_punch2_dmg2 );
 	CVAR_REGISTER( &sk_punch2_dmg3 );
+	// whip
+	CVAR_REGISTER( &sk_whip1_dmg1 );
+	CVAR_REGISTER( &sk_whip1_dmg2 );
+	CVAR_REGISTER( &sk_whip1_dmg3 );
+	CVAR_REGISTER( &sk_whip2_dmg1 );
+	CVAR_REGISTER( &sk_whip2_dmg2 );
+	CVAR_REGISTER( &sk_whip2_dmg3 );
 
 	SERVER_COMMAND( "exec skill.cfg\n" );
 	SERVER_COMMAND( "exec skillopfor.cfg\n" );

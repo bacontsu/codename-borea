@@ -305,6 +305,7 @@ EXIT /B 0</Command>
     <ClCompile Include="..\..\dlls\rope\CRopeSample.cpp" />
     <ClCompile Include="..\..\dlls\rope\CRopeSegment.cpp" />
     <ClCompile Include="..\..\dlls\schedule.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\whip.cpp" />
     <ClCompile Include="..\..\dlls\worker_tramp.cpp" />
     <ClCompile Include="..\..\dlls\scripted.cpp" />
     <ClCompile Include="..\..\dlls\shotgun.cpp" />

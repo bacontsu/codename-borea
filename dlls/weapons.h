@@ -148,7 +148,8 @@ public:
 #define WEAPON_HANDGRENADE		7
 #define WEAPON_MOLOTOV			8
 #define WEAPON_FISTS			9
-#define WEAPON_DEBUG			10
+#define WEAPON_WHIP				10
+#define WEAPON_DEBUG			11
 
 
 #define WEAPON_ALLWEAPONS		(~(1<<WEAPON_SUIT))
@@ -163,6 +164,7 @@ public:
 
 // weapon weight factors (for auto-switching)   (-1 = noswitch)
 #define CROWBAR_WEIGHT		0
+#define WHIP_WEIGHT			0
 #define GLOCK_WEIGHT		10
 #define PYTHON_WEIGHT		15
 #define MP5_WEIGHT			15

@@ -355,6 +355,9 @@ void CGameRules::RefreshSkillData ()
 	gSkillData.kickDmg = CVAR_GET_FLOAT( "sk_kick_dmg" );
 	gSkillData.punchDmg = GetSkillCvar( "sk_punch_dmg" );
 	gSkillData.punch2Dmg = GetSkillCvar( "sk_punch2_dmg" );
+	// whip
+	gSkillData.whip1dmg = GetSkillCvar( "sk_whip1_dmg" );
+	gSkillData.whip2dmg = GetSkillCvar( "sk_whip2_dmg" );
 
 // PLAYER WEAPONS
 
