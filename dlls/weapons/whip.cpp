@@ -47,9 +47,11 @@ public:
 	void Spawn() override;
 	void Precache() override;
 	void DoAttack();
+	void DoSecondaryAttack();
 	float time_counter;
 	float accumulated_damage;
 	int attack_state;
+	float secondary_attack_delay;
 
 	void PrimaryAttack() override;
 	void SecondaryAttack() override;
@@ -178,20 +180,22 @@ void CWhip::PrimaryAttack()
 		}
 	}
 
-	m_flTimeWeaponIdle = 0;
-	m_flNextSecondaryAttack = GetNextAttackDelay( 0.15 );
+	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 0.25f; // when actual attack happens
+	m_flNextSecondaryAttack = GetNextAttackDelay( 0.35f ); // delay a bit to let the attack happen
+	secondary_attack_delay = 0.0f;
 }
 
 void CWhip::SecondaryAttack()
 {
+	CLIENT_COMMAND( m_pPlayer->edict(), "-attack2\n" );
+
 	SendWeaponAnim( ANIM_WHIP_GROUND_ATTACK );
 
 	attack_state = ATTACK_WHIP_IDLE;
 	time_counter = 0;
-	m_flTimeWeaponIdle = 0;
-	m_flNextPrimaryAttack = GetNextAttackDelay( 0.15 );
+	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 1;
 	m_pPlayer->m_iWeaponVolume = NORMAL_GUN_VOLUME;
-	EMIT_SOUND_DYN( ENT( m_pPlayer->pev ), CHAN_WEAPON, pSndSecondary, 1, ATTN_NORM, 0, RANDOM_LONG( 95, 105 ) );
+//	EMIT_SOUND_DYN( ENT( m_pPlayer->pev ), CHAN_WEAPON, pSndSecondary, 1, ATTN_NORM, 0, RANDOM_LONG( 95, 105 ) );
 
 	// player "shoot" animation
 	m_pPlayer->SetAnimation( PLAYER_ATTACK1 );
@@ -200,108 +204,10 @@ void CWhip::SecondaryAttack()
 	ALERT( at_console, "RMB pressed!\n" );
 #endif
 
-	// setup damage values
-	const int Damage = gSkillData.whip2dmg;
-	if( !Damage )
-		ALERT( at_console, "ERROR: Zero damage for whip attack 2!" );
-
-	TraceResult tr;
-	UTIL_MakeVectors( m_pPlayer->pev->v_angle );
-	Vector vecSrc = m_pPlayer->GetGunPosition();
-	Vector vecEnd = vecSrc + gpGlobals->v_forward * WHIP_RANGE;
-	UTIL_TraceLine( vecSrc, vecEnd, dont_ignore_monsters, ENT( m_pPlayer->pev ), &tr );
-
-	if( tr.flFraction >= 1.0 )
-	{
-		// miss
-	}
-	else if( tr.pHit )// hit something
-	{
-		// screen shake
-		UTIL_ScreenShake( m_pPlayer->pev->origin, 0.001f, 100, 0.5, 300 );
-
-		//RENDERERS START
-		DecalGunshot( &m_trHit, BULLET_PLAYER_CROWBAR, vecSrc, vecEnd );
-		//RENDERERS END
-
-		CBaseEntity *pEntity = NULL;
-		Vector vecSpot;
-
-		vecSrc = tr.vecEndPos; // change source to where the whip landed
-		vecSrc.z += 1.0f;
-
-		// blast circle
-		MESSAGE_BEGIN( MSG_PAS, SVC_TEMPENTITY, vecSrc );
-		WRITE_BYTE( TE_BEAMCYLINDER );
-		WRITE_COORD( vecSrc.x );
-		WRITE_COORD( vecSrc.y );
-		WRITE_COORD( vecSrc.z + 16 );
-		WRITE_COORD( vecSrc.x );
-		WRITE_COORD( vecSrc.y );
-		WRITE_COORD( vecSrc.z + 16 + WHIP_RANGE / .2 ); // reach damage radius over .3 seconds
-		WRITE_SHORT( m_iSpriteTexture );
-		WRITE_BYTE( 0 ); // startframe
-		WRITE_BYTE( 0 ); // framerate
-		WRITE_BYTE( 2 ); // life
-		WRITE_BYTE( 4 ); // width
-		WRITE_BYTE( 0 ); // noise
-		WRITE_BYTE( 100 ); // r
-		WRITE_BYTE( 100 ); // g
-		WRITE_BYTE( 100 ); // b
-		WRITE_BYTE( 200 ); //brightness
-		WRITE_BYTE( 0 ); // speed
-		MESSAGE_END();
-
-		// for this attack, we don't care what we hit
-		// the attack is "explosion"-style
-		// find NPCs in the radius, trace to them and apply damage and velocity
-		while( (pEntity = UTIL_FindEntityInSphere( pEntity, vecSrc, WHIP_RANGE )) != nullptr )
-		{
-			if( pEntity == m_pPlayer )
-				continue;
-
-			if( pEntity->pev->takedamage != DAMAGE_NO )
-			{
-				vecSpot = pEntity->BodyTarget( vecSrc );
-				UTIL_TraceLine( vecSrc, vecSpot, dont_ignore_monsters, ENT( m_pPlayer->pev ), &tr );
-
-				if( tr.flFraction == 1.0 || tr.pHit == pEntity->edict() )
-				{
-					// the explosion can 'see' this entity, so hurt them!
-					// ALERT( at_console, "hit %s\n", STRING( pEntity->pev->classname ) );
-					const Vector vecDir = (tr.vecEndPos - vecSrc).Normalize();
-					if( tr.flFraction != 1.0 )
-					{
-						ClearMultiDamage();
-						pEntity->TraceAttack( m_pPlayer->pev, gSkillData.whip2dmg, vecDir, &tr, DMG_CLUB | DMG_NEVERGIB | DMG_WHIP );
-						ApplyMultiDamage( m_pPlayer->pev, m_pPlayer->pev );
-					}
-					else
-					{
-						pEntity->TakeDamage( m_pPlayer->pev, m_pPlayer->pev, gSkillData.whip2dmg, DMG_CLUB | DMG_NEVERGIB | DMG_WHIP );
-					}
-
-					if( !pEntity->IsBSPModel() && pEntity->pev->flags & FL_MONSTER ) // aynekko: throw NPCs from the bombs
-					{
-						pEntity->pev->velocity.x = vecDir.x * WHIP_RANGE * 2.0f; // added x2 as an attempt to battle the friction. They actually suppose to move only WHIP_RANGE units
-						pEntity->pev->velocity.y = vecDir.y * WHIP_RANGE * 2.0f;
-					//	pEntity->pev->velocity.z = 250.0f;
-
-						// apply small flinch to them
-						CBaseMonster *pNPC = pEntity->MyMonsterPointer();
-						pNPC->ChangeSchedule( pNPC->GetScheduleOfType( SCHED_SMALL_FLINCH ) );
-					}
-				}
-			}
-		}
-	}
+	secondary_attack_delay = UTIL_WeaponTimeBase() + 0.3f; // when actual attack happens
 
 	m_flNextPrimaryAttack = GetNextAttackDelay( 1.0 );
 	m_flNextSecondaryAttack = GetNextAttackDelay( 1.0 );
-
-	attack_state = ATTACK_WHIP_IDLE;
-	time_counter = 0;
-	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 1;
 }
 
 void CWhip::WeaponIdle()
@@ -309,6 +215,8 @@ void CWhip::WeaponIdle()
 #ifndef CLIENT_DLL
 	if( !m_pPlayer )
 		return;
+
+	DoSecondaryAttack();
 
 	if( m_flTimeWeaponIdle > UTIL_WeaponTimeBase() )
 		return;
@@ -369,7 +277,7 @@ void CWhip::DoAttack()
 	// player "shoot" animation
 	m_pPlayer->SetAnimation( PLAYER_ATTACK1 );
 
-	EMIT_SOUND_DYN( ENT( m_pPlayer->pev ), CHAN_WEAPON, pSndPrimary, 1, ATTN_NORM, 0, RANDOM_LONG( 95, 105 ) );
+//	EMIT_SOUND_DYN( ENT( m_pPlayer->pev ), CHAN_WEAPON, pSndPrimary, 1, ATTN_NORM, 0, RANDOM_LONG( 95, 105 ) );
 
 	if( tr.flFraction >= 1.0 )
 	{
@@ -506,4 +414,111 @@ void CWhip::DoAttack()
 	ALERT( at_console, "DID ATTACK!\n" );
 #endif
 #endif
+}
+
+void CWhip::DoSecondaryAttack( void )
+{
+	if( secondary_attack_delay <= 0.0f )
+		return;
+
+	if( gpGlobals->time < secondary_attack_delay )
+		return;
+
+	secondary_attack_delay = 0.0f;
+
+	// setup damage values
+	const int Damage = gSkillData.whip2dmg;
+	if( !Damage )
+		ALERT( at_console, "ERROR: Zero damage for whip attack 2!" );
+
+	TraceResult tr;
+	UTIL_MakeVectors( m_pPlayer->pev->v_angle );
+	Vector vecSrc = m_pPlayer->GetGunPosition();
+	Vector vecEnd = vecSrc + gpGlobals->v_forward * WHIP_RANGE;
+	UTIL_TraceLine( vecSrc, vecEnd, dont_ignore_monsters, ENT( m_pPlayer->pev ), &tr );
+
+	if( tr.flFraction >= 1.0 )
+	{
+		// miss
+	}
+	else if( tr.pHit )// hit something
+	{
+		// screen shake
+		UTIL_ScreenShake( m_pPlayer->pev->origin, 0.001f, 100, 0.5, 300 );
+
+		//RENDERERS START
+		DecalGunshot( &m_trHit, BULLET_PLAYER_CROWBAR, vecSrc, vecEnd );
+		//RENDERERS END
+
+		CBaseEntity *pEntity = NULL;
+		Vector vecSpot;
+
+		vecSrc = tr.vecEndPos; // change source to where the whip landed
+		vecSrc.z += 1.0f;
+
+		// blast circle
+		MESSAGE_BEGIN( MSG_PAS, SVC_TEMPENTITY, vecSrc );
+		WRITE_BYTE( TE_BEAMCYLINDER );
+		WRITE_COORD( vecSrc.x );
+		WRITE_COORD( vecSrc.y );
+		WRITE_COORD( vecSrc.z + 16 );
+		WRITE_COORD( vecSrc.x );
+		WRITE_COORD( vecSrc.y );
+		WRITE_COORD( vecSrc.z + 16 + WHIP_RANGE / .2 ); // reach damage radius over .3 seconds
+		WRITE_SHORT( m_iSpriteTexture );
+		WRITE_BYTE( 0 ); // startframe
+		WRITE_BYTE( 0 ); // framerate
+		WRITE_BYTE( 2 ); // life
+		WRITE_BYTE( 4 ); // width
+		WRITE_BYTE( 0 ); // noise
+		WRITE_BYTE( 100 ); // r
+		WRITE_BYTE( 100 ); // g
+		WRITE_BYTE( 100 ); // b
+		WRITE_BYTE( 200 ); //brightness
+		WRITE_BYTE( 0 ); // speed
+		MESSAGE_END();
+
+		// for this attack, we don't care what we hit
+		// the attack is "explosion"-style
+		// find NPCs in the radius, trace to them and apply damage and velocity
+		while( (pEntity = UTIL_FindEntityInSphere( pEntity, vecSrc, WHIP_RANGE )) != nullptr )
+		{
+			if( pEntity == m_pPlayer )
+				continue;
+
+			if( pEntity->pev->takedamage != DAMAGE_NO )
+			{
+				vecSpot = pEntity->BodyTarget( vecSrc );
+				UTIL_TraceLine( vecSrc, vecSpot, dont_ignore_monsters, ENT( m_pPlayer->pev ), &tr );
+
+				if( tr.flFraction == 1.0 || tr.pHit == pEntity->edict() )
+				{
+					// the explosion can 'see' this entity, so hurt them!
+					// ALERT( at_console, "hit %s\n", STRING( pEntity->pev->classname ) );
+					const Vector vecDir = (tr.vecEndPos - vecSrc).Normalize();
+					if( tr.flFraction != 1.0 )
+					{
+						ClearMultiDamage();
+						pEntity->TraceAttack( m_pPlayer->pev, gSkillData.whip2dmg, vecDir, &tr, DMG_CLUB | DMG_NEVERGIB | DMG_WHIP );
+						ApplyMultiDamage( m_pPlayer->pev, m_pPlayer->pev );
+					}
+					else
+					{
+						pEntity->TakeDamage( m_pPlayer->pev, m_pPlayer->pev, gSkillData.whip2dmg, DMG_CLUB | DMG_NEVERGIB | DMG_WHIP );
+					}
+
+					if( !pEntity->IsBSPModel() && pEntity->pev->flags & FL_MONSTER ) // aynekko: throw NPCs from the bombs
+					{
+						pEntity->pev->velocity.x = vecDir.x * WHIP_RANGE * 2.0f; // added x2 as an attempt to battle the friction. They actually suppose to move only WHIP_RANGE units
+						pEntity->pev->velocity.y = vecDir.y * WHIP_RANGE * 2.0f;
+						//	pEntity->pev->velocity.z = 250.0f;
+
+							// apply small flinch to them
+						CBaseMonster *pNPC = pEntity->MyMonsterPointer();
+						pNPC->ChangeSchedule( pNPC->GetScheduleOfType( SCHED_SMALL_FLINCH ) );
+					}
+				}
+			}
+		}
+	}
 }
