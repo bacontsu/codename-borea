@@ -306,9 +306,9 @@ void CWhip::DoAttack()
 				bHitWorld = false;
 				if( pEntity->IsAlive() && pEntity->Classify() != CLASS_NONE && pEntity->Classify() != CLASS_MACHINE )
 				{
-					// apply small flinch to them
+					// apply big flinch to them
 					CBaseMonster *pNPC = pEntity->MyMonsterPointer();
-					pNPC->ChangeSchedule( pNPC->GetScheduleOfType( SCHED_SMALL_FLINCH ) );
+					pNPC->ChangeSchedule( pNPC->GetScheduleOfType( SCHED_BIG_FLINCH ) );
 				}
 			}
 
@@ -461,10 +461,10 @@ void CWhip::DoSecondaryAttack( void )
 		WRITE_BYTE( TE_BEAMCYLINDER );
 		WRITE_COORD( vecSrc.x );
 		WRITE_COORD( vecSrc.y );
-		WRITE_COORD( vecSrc.z + 16 );
+		WRITE_COORD( vecSrc.z + 8 );
 		WRITE_COORD( vecSrc.x );
 		WRITE_COORD( vecSrc.y );
-		WRITE_COORD( vecSrc.z + 16 + WHIP_RANGE / .2 ); // reach damage radius over .3 seconds
+		WRITE_COORD( vecSrc.z + 8 + WHIP_RANGE * 3 ); // reach damage radius over .3 seconds
 		WRITE_SHORT( m_iSpriteTexture );
 		WRITE_BYTE( 0 ); // startframe
 		WRITE_BYTE( 0 ); // framerate
