@@ -279,6 +279,7 @@ void CWhip::DoAttack()
 
 //	EMIT_SOUND_DYN( ENT( m_pPlayer->pev ), CHAN_WEAPON, pSndPrimary, 1, ATTN_NORM, 0, RANDOM_LONG( 95, 105 ) );
 
+	bool bHitWorld = true;
 	if( tr.flFraction >= 1.0 )
 	{
 		// miss
@@ -290,7 +291,6 @@ void CWhip::DoAttack()
 
 		// hit
 		CBaseEntity *pEntity = tr.pHit ? CBaseEntity::Instance( tr.pHit ) : nullptr;
-		bool bHitWorld = true;
 
 		if( pEntity )
 		{
@@ -311,63 +311,63 @@ void CWhip::DoAttack()
 					pNPC->ChangeSchedule( pNPC->GetScheduleOfType( SCHED_BIG_FLINCH ) );
 				}
 			}
+		}
 
-			if( bHitWorld )
+		if( bHitWorld )
+		{
+			// if we didn't hit any NPC directly, try to find any NPCs or items in a small radius, and hit them
+			Vector vecHitPos = tr.vecEndPos;
+			vecHitPos.z += 1.0f;
+			while( (pEntity = UTIL_FindEntityInSphere( pEntity, vecHitPos, WHIP_RANGE_PRIMARY )) != nullptr )
 			{
-				// if we didn't hit any NPC directly, try to find any NPCs or items in a small radius, and hit them
-				Vector vecHitPos = tr.vecEndPos;
-				vecHitPos.z += 1.0f;
-				while( (pEntity = UTIL_FindEntityInSphere( pEntity, vecHitPos, WHIP_RANGE_PRIMARY )) != nullptr )
+				if( pEntity == m_pPlayer )
+					continue;
+
+#ifdef WHIP_DEBUG_MSG
+				ALERT( at_console, "Whip primary attack - hit %s!\n", STRING( pEntity->pev->classname ) );
+#endif
+
+				// this is not optimal, but this way I can detect if it's an item/weapon
+				if( pEntity->pev->movetype == MOVETYPE_TOSS && pEntity->pev->solid == SOLID_TRIGGER )
 				{
-					if( pEntity == m_pPlayer )
-						continue;
+					const Vector vecDir = (pEntity->pev->origin - vecSrc).Normalize();
+					pEntity->pev->velocity.x = -vecDir.x * 200.0f;
+					pEntity->pev->velocity.y = -vecDir.y * 200.0f;
+					pEntity->pev->velocity.z = 200.0f;
+#ifdef WHIP_DEBUG_MSG
+					ALERT( at_console, "Whip: %s velocity %.2f %.2f %.2f\n", STRING( pEntity->pev->classname ), pEntity->pev->velocity.x, pEntity->pev->velocity.y, pEntity->pev->velocity.z );
+#endif
+				}
+				else if( pEntity->pev->takedamage != DAMAGE_NO )
+				{
+					Vector vecSpot = pEntity->BodyTarget( vecSrc );
+					UTIL_TraceLine( vecSrc, vecSpot, dont_ignore_monsters, ENT( m_pPlayer->pev ), &tr );
 
-					#ifdef WHIP_DEBUG_MSG
-					ALERT( at_console, "Whip primary attack - hit %s!\n", STRING( pEntity->pev->classname ) );
-					#endif
-
-					// this is not optimal, but this way I can detect if it's an item/weapon
-					if( pEntity->pev->movetype == MOVETYPE_TOSS && pEntity->pev->solid == SOLID_TRIGGER )
+					if( tr.flFraction == 1.0 || tr.pHit == pEntity->edict() )
 					{
-						const Vector vecDir = (pEntity->pev->origin - vecSrc).Normalize();
-						pEntity->pev->velocity.x = -vecDir.x * 200.0f;
-						pEntity->pev->velocity.y = -vecDir.y * 200.0f;
-						pEntity->pev->velocity.z = 200.0f;
-						#ifdef WHIP_DEBUG_MSG
-						ALERT( at_console, "Whip: %s velocity %.2f %.2f %.2f\n", STRING(pEntity->pev->classname), pEntity->pev->velocity.x, pEntity->pev->velocity.y, pEntity->pev->velocity.z );
-						#endif
-					}
-					else if( pEntity->pev->takedamage != DAMAGE_NO )
-					{
-						Vector vecSpot = pEntity->BodyTarget( vecSrc );
-						UTIL_TraceLine( vecSrc, vecSpot, dont_ignore_monsters, ENT( m_pPlayer->pev ), &tr );
-
-						if( tr.flFraction == 1.0 || tr.pHit == pEntity->edict() )
+						// the explosion can 'see' this entity, so hurt them!
+						// ALERT( at_console, "hit %s\n", STRING( pEntity->pev->classname ) );
+						const Vector vecDir = (tr.vecEndPos - vecSrc).Normalize();
+						if( tr.flFraction != 1.0 )
 						{
-							// the explosion can 'see' this entity, so hurt them!
-							// ALERT( at_console, "hit %s\n", STRING( pEntity->pev->classname ) );
-							const Vector vecDir = (tr.vecEndPos - vecSrc).Normalize();
-							if( tr.flFraction != 1.0 )
-							{
-								ClearMultiDamage();
-								pEntity->TraceAttack( m_pPlayer->pev, gSkillData.whip2dmg, vecDir, &tr, DMG_CLUB | DMG_NEVERGIB | DMG_WHIP );
-								ApplyMultiDamage( m_pPlayer->pev, m_pPlayer->pev );
-							}
-							else
-							{
-								pEntity->TakeDamage( m_pPlayer->pev, m_pPlayer->pev, gSkillData.whip2dmg, DMG_CLUB | DMG_NEVERGIB | DMG_WHIP );
-							}
+							ClearMultiDamage();
+							pEntity->TraceAttack( m_pPlayer->pev, gSkillData.whip2dmg, vecDir, &tr, DMG_CLUB | DMG_NEVERGIB | DMG_WHIP );
+							ApplyMultiDamage( m_pPlayer->pev, m_pPlayer->pev );
+						}
+						else
+						{
+							pEntity->TakeDamage( m_pPlayer->pev, m_pPlayer->pev, gSkillData.whip2dmg, DMG_CLUB | DMG_NEVERGIB | DMG_WHIP );
+						}
 
-							if( !pEntity->IsBSPModel() && pEntity->pev->flags & FL_MONSTER ) // aynekko: throw NPCs from the bombs
-							{
-								pEntity->pev->velocity.x = vecDir.x * WHIP_RANGE * 2.0f; // added x2 as an attempt to battle the friction. They actually suppose to move only WHIP_RANGE units
-								pEntity->pev->velocity.y = vecDir.y * WHIP_RANGE * 2.0f;
-								//	pEntity->pev->velocity.z = 250.0f;
+						if( !pEntity->IsBSPModel() && pEntity->pev->flags & FL_MONSTER ) // aynekko: throw NPCs from the whip
+						{
+							pEntity->pev->velocity.x = vecDir.x * WHIP_RANGE * 2.0f; // added x2 as an attempt to battle the friction. They actually suppose to move only WHIP_RANGE units
+							pEntity->pev->velocity.y = vecDir.y * WHIP_RANGE * 2.0f;
+							//	pEntity->pev->velocity.z = 250.0f;
 
-									// apply small flinch to them
-								CBaseMonster *pNPC = pEntity->MyMonsterPointer();
-								pNPC->ChangeSchedule( pNPC->GetScheduleOfType( SCHED_SMALL_FLINCH ) );
-							}
+							// apply small flinch to them
+							CBaseMonster *pNPC = pEntity->MyMonsterPointer();
+							pNPC->ChangeSchedule( pNPC->GetScheduleOfType( SCHED_SMALL_FLINCH ) );
 						}
 					}
 				}
